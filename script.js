@@ -258,18 +258,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Validação de entrada
 loanAmountInput.addEventListener('input', function () {
-    let value = this.value.replace(/[^\d.,]/g, '');
+    const start = this.selectionStart;
+    const value = this.value;
+    let cleanValue = value.replace(/[^\d.,]/g, '');
     
     // Permitir apenas um ponto ou uma vírgula
-    const match = value.match(/[.,]/g);
+    const match = cleanValue.match(/[.,]/g);
     if (match && match.length > 1) {
-        const firstSeparatorIndex = value.search(/[.,]/);
-        const prefix = value.substring(0, firstSeparatorIndex + 1);
-        const suffix = value.substring(firstSeparatorIndex + 1).replace(/[.,]/g, '');
-        value = prefix + suffix;
+        const firstSeparatorIndex = cleanValue.search(/[.,]/);
+        const prefix = cleanValue.substring(0, firstSeparatorIndex + 1);
+        const suffix = cleanValue.substring(firstSeparatorIndex + 1).replace(/[.,]/g, '');
+        cleanValue = prefix + suffix;
     }
     
-    this.value = value;
+    if (value !== cleanValue) {
+        this.value = cleanValue;
+        // Restaurar cursor ajustando a posição se um caractere foi removido
+        const newPosition = Math.max(0, start - (value.length - cleanValue.length));
+        this.setSelectionRange(newPosition, newPosition);
+    }
 });
 
 // Adicionar tooltips informativos
