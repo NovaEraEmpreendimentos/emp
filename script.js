@@ -92,7 +92,8 @@ function formatPercentage(value) {
 
 // Atualizar tabela
 function updateTable() {
-    const loanAmount = parseFloat(loanAmountInput.value) || 0;
+    const cleanValue = loanAmountInput.value.replace(',', '.');
+    const loanAmount = parseFloat(cleanValue) || 0;
     const selectedInstallments = installmentsSelect.value;
 
     // Detectar taxa baseada na bandeira
@@ -136,7 +137,8 @@ function updateTable() {
 
 // Gerar print
 function generatePrint() {
-    const loanAmount = parseFloat(loanAmountInput.value);
+    const cleanValue = loanAmountInput.value.replace(',', '.');
+    const loanAmount = parseFloat(cleanValue);
     const installments = installmentsSelect.value;
 
     if (!loanAmount || !installments) {
@@ -257,7 +259,16 @@ document.addEventListener('DOMContentLoaded', function () {
 // Validação de entrada
 loanAmountInput.addEventListener('input', function () {
     let value = this.value.replace(/[^\d.,]/g, '');
-    value = value.replace(',', '.');
+    
+    // Permitir apenas um ponto ou uma vírgula
+    const match = value.match(/[.,]/g);
+    if (match && match.length > 1) {
+        const firstSeparatorIndex = value.search(/[.,]/);
+        const prefix = value.substring(0, firstSeparatorIndex + 1);
+        const suffix = value.substring(firstSeparatorIndex + 1).replace(/[.,]/g, '');
+        value = prefix + suffix;
+    }
+    
     this.value = value;
 });
 
